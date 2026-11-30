@@ -534,9 +534,10 @@ const firebaseConfig = {
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc, query, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const DEFAULT_SET={nama_aplikasi:'Perpustakaan Digital',nama_sekolah:'',logo_url:'',alamat:'',kepala_sekolah:'',nip_kepala_sekolah:'',kepala_perpus:'',nip_kepala_perpus:'',lama_pinjam_hari:7,denda_per_hari:1000,maks_pinjam:3,maks_perpanjang:1};
+const CDN_XLSX='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
 
 /* =====================================================================
    UTIL
@@ -672,7 +673,7 @@ const ICO={
 };
 const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]||''}</svg>`;
 
-/* ===== ILUSTRASI 3D CLAY STYLE (SVG DENGAN RADIAL/LINEAR GRADIENT & SOFT SHADOW) ===== */
+/* ===== ILUSTRASI 3D CLAY STYLE ===== */
 const ILLU={
  green:`<svg viewBox="0 0 160 160">
   <defs>
@@ -1004,7 +1005,7 @@ const chips=()=>`<div class="chips"><button class="chip ${!S.f.kat?'on':''}" dat
 const statCard=(cls,t,big,sub,ill,bar)=>`<div class="stat ${cls}"><div class="ill">${ILLU[ill]}</div><h3>${t}</h3><div class="pc">${big}</div><div class="sub">${sub}</div>${bar!=null?`<div class="bar"><i style="width:${Math.min(100,bar)}%"></i></div>`:''}</div>`;
 
 /* =====================================================================
-   NAVIGASI (POSISI MENU TETAP 100%)
+   NAVIGASI (9 MENU ADMIN + 5 MENU ANGGOTA)
    ===================================================================== */
 const NAV={
  admin:[['dashboard','Dashboard','dash'],['buku','Katalog Buku','book'],['kategori','Kategori & Sumber','tag'],['anggota','Anggota','users'],['sirkulasi','Sirkulasi','repeat'],['pengunjung','Pengunjung','door'],['reservasi','Reservasi','bookmark'],['laporan','Laporan','chart'],['pengaturan','Pengaturan','sliders']],
@@ -1140,7 +1141,7 @@ const sumberName=id=>((S.d.sumber_buku||[]).find(s=>s.id===id)||{}).nama||'-';
 function filteredBuku(){return S.d.buku.filter(b=>(!S.f.kat||b.kategori_id===S.f.kat)&&match(`${b.judul} ${b.penulis} ${b.isbn||''} ${b.kode_buku||''}`));}
 ADMIN.buku=()=>{
  const list=filteredBuku();
- return `${ph('Katalog Buku',`<div class="acts"><button class="pill" data-act="printBuku">${ic('printer',18)} Cetak Koleksi</button><button class="pill" data-act="printLabel">${ic('scan',18)} Cetak Label</button><button class="pill" data-act="bukuForm">${ic('plus',18)} Tambah Buku</button></div>`)}${chips()}
+ return `${ph('Katalog Buku',`<div class="acts"><button class="pill" data-act="tplBuku">${ic('download',18)} Template Import</button><button class="pill" data-act="impBuku">${ic('upload',18)} Import Buku</button><button class="pill" data-act="expBuku">${ic('download',18)} Export Buku</button><button class="pill" data-act="printBuku">${ic('printer',18)} Cetak Koleksi</button><button class="pill" data-act="printLabel">${ic('scan',18)} Cetak Label</button><button class="pill" data-act="bukuForm">${ic('plus',18)} Tambah Buku</button></div>`)}${chips()}
  ${tbl(['Buku','Kode','Kategori','Stok','E-book','Aksi'],list.map(b=>[
   `<div class="cellbook">${cover(b,'mini')}<div><b>${esc(b.judul)}</b><small>${esc(b.penulis)}${b.tahun?' · '+b.tahun:''}</small></div></div>`,
   b.kode_buku?`<span class="code">${esc(b.kode_buku)}</span>`:'-',
@@ -1161,9 +1162,10 @@ ADMIN.kategori=()=>{
  return `${ph('Kategori Buku',`<button class="pill" data-act="katForm">${ic('plus',18)} Tambah Kategori</button>`)}${tabs}
  <div class="kgrid">${S.d.kategori.map(k=>{const n=S.d.buku.filter(b=>b.kategori_id===k.id).length;return `<div class="kcard"><i style="background:${esc(k.warna||'#635BFF')}"></i><div><b>${esc(k.nama)}</b><small>${n} judul buku</small></div><div class="acts"><button class="ib" data-act="katForm" data-id="${k.id}" aria-label="Ubah">${ic('edit',16)}</button><button class="ib red" data-act="katDel" data-id="${k.id}" aria-label="Hapus">${ic('trash',16)}</button></div></div>`;}).join('')||'<div class="empty"><p>Belum ada kategori</p></div>'}</div>`;
 };
+function filteredAnggota(){return S.d.anggota.filter(a=>match(`${a.nama} ${a.no_anggota} ${a.username} ${a.email||''} ${a.kelas||''}`));}
 ADMIN.anggota=()=>{
- const list=S.d.anggota.filter(a=>match(`${a.nama} ${a.no_anggota} ${a.username} ${a.email||''} ${a.kelas||''}`));
- return `${ph('Anggota',`<div class="acts"><button class="pill" data-act="kartuAll">${ic('printer',18)} Cetak Kartu</button><button class="pill" data-act="agtForm">${ic('plus',18)} Tambah Anggota</button></div>`)}
+ const list=filteredAnggota();
+ return `${ph('Anggota',`<div class="acts"><button class="pill" data-act="tplAgt">${ic('download',18)} Template Import</button><button class="pill" data-act="impAgt">${ic('upload',18)} Import Siswa</button><button class="pill" data-act="expAgt">${ic('download',18)} Export Siswa</button><button class="pill" data-act="kartuAll">${ic('printer',18)} Cetak Kartu</button><button class="pill" data-act="agtForm">${ic('plus',18)} Tambah Anggota</button></div>`)}
  ${tbl(['Anggota','Username','Kontak','Pinjaman Aktif','Status','Aksi'],list.map(a=>[
   `<div class="cellusr">${av(a.nama)}<div><b>${esc(a.nama)}</b><small>${esc(a.no_anggota)}${a.kelas?' · '+esc(a.kelas):''}</small></div></div>`,
   esc(a.username),
@@ -1612,20 +1614,310 @@ function showNotifs(){
  const n=getNotifs();
  openModal(`<h3 class="m-title">Notifikasi</h3><div class="plist" style="margin-top:14px">${n.map(x=>`<div class="prow block" style="cursor:pointer" data-act="notifGo" data-p="${x.p}" data-tab="${x.tab||''}"><div class="pl-l"><span class="bd ${x.cls}">${esc(x.t)}</span><small style="margin-top:6px">${esc(x.s)}</small></div></div>`).join('')||'<div class="empty small"><p>Tidak ada notifikasi baru</p></div>'}</div><div class="m-act" style="margin-top:16px"><button class="btn ghost" data-act="closeModal">Tutup</button></div>`);
 }
+function downloadCsv(filename,rows){
+ const csv='\ufeff'+rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
 function exportCsv(){
  const L=lapLoans();
  const rows=[['Tgl Pinjam','Jatuh Tempo','Tgl Kembali','No Anggota','Nama','Judul Buku','Status','Denda']];
  L.forEach(l=>{const a=S.d.anggota.find(x=>x.id===l.anggota_id)||{},b=S.d.buku.find(x=>x.id===l.buku_id)||{},i=loanInfo(l);rows.push([l.tgl_pinjam,l.tgl_jatuh_tempo,l.tgl_kembali||'',a.no_anggota||'',a.nama||'',b.judul||'',i.label,i.denda]);});
- const csv='\ufeff'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
- const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
- const a=document.createElement('a');a.href=url;a.download=`laporan-perpustakaan-${S.f.from}_${S.f.to}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ downloadCsv(`laporan-perpustakaan-${S.f.from}_${S.f.to}.csv`,rows);
  toast('Laporan diunduh');
+}
+
+/* ===== TEMPLATE, IMPORT (CSV/EXCEL) & EXPORT BUKU / SISWA ===== */
+const loadXlsx=()=>new Promise((res,rej)=>{
+ if(window.XLSX)return res(window.XLSX);
+ const s=document.createElement('script');s.src=CDN_XLSX;s.onload=()=>res(window.XLSX);s.onerror=()=>rej(new Error('Pustaka Excel gagal dimuat. Pastikan koneksi internet aktif atau gunakan format .CSV'));document.head.appendChild(s);
+});
+function parseCsvText(text){
+ const rows=[];let row=[],cur='',inQ=false;
+ const src=String(text||'').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+ for(let i=0;i<src.length;i++){
+  const ch=src[i];
+  if(inQ){
+   if(ch==='"'&&src[i+1]==='"'){cur+='"';i++;}
+   else if(ch==='"')inQ=false;
+   else cur+=ch;
+  }else{
+   if(ch==='"')inQ=true;
+   else if(ch===','){row.push(cur);cur='';}
+   else if(ch==='\n'){row.push(cur);rows.push(row);row=[];cur='';}
+   else cur+=ch;
+  }
+ }
+ if(cur.length>0||row.length>0){row.push(cur);rows.push(row);}
+ const clean=rows.filter(r=>r.some(c=>String(c||'').trim()!==''));
+ if(clean.length<2)return [];
+ const headers=clean[0].map(h=>String(h||'').trim().toLowerCase());
+ return clean.slice(1).map(r=>{const o={};headers.forEach((h,idx)=>{if(h)o[h]=String(r[idx]??'').trim();});return o;});
+}
+async function parseSpreadsheetFile(file){
+ const ext=(file.name.split('.').pop()||'').toLowerCase();
+ if(ext==='csv'){
+  const txt=await file.text();
+  return parseCsvText(txt);
+ }
+ const XLSX=await loadXlsx();
+ const buf=await file.arrayBuffer();
+ const wb=XLSX.read(buf,{type:'array'});
+ const sheet=wb.Sheets[wb.SheetNames[0]];
+ const raw=XLSX.utils.sheet_to_json(sheet,{defval:''});
+ return raw.map(r=>{const o={};Object.keys(r).forEach(k=>{o[String(k).trim().toLowerCase()]=String(r[k]??'').trim();});return o;});
+}
+async function batchInsertFirestore(colName,items){
+ if(!items.length)return;
+ if(IS_PREVIEW){
+  items.forEach(row=>MOCK[colName].push({id:uid(),...row}));
+  return;
+ }
+ const CHUNK=400;
+ for(let i=0;i<items.length;i+=CHUNK){
+  const batch=writeBatch(db);
+  items.slice(i,i+CHUNK).forEach(row=>{
+   const ref=doc(collection(db,colName));
+   batch.set(ref,row);
+  });
+  await batch.commit();
+ }
+}
+function tplBuku(){
+ const rows=[
+  ['kode_buku','judul','penulis','penerbit','tahun','isbn','kategori','sumber','stok_total','cover_url','file_url','sinopsis'],
+  ['BK-0010','Laskar Pelangi','Andrea Hirata','Bentang Pustaka','2005','978-979-3062-79-2','Fiksi','Pembelian','5','','','Kisah perjuangan sepuluh anak Belitung menempuh pendidikan di sekolah Muhammadiyah.'],
+  ['BK-0011','Dasar Algoritma & Pemrograman','Budi Raharjo','Informatika','2024','978-623-7131-12-0','Teknologi','Dana BOS','3','','https://example.com/ebook-algoritma.pdf','Panduan praktis memahami algoritma dan struktur data bagi pelajar.']
+ ];
+ downloadCsv('template-import-buku.csv',rows);
+ toast('Template import buku diunduh');
+}
+function expBuku(){
+ const list=filteredBuku();
+ if(!list.length)return toast('Tidak ada data buku untuk diekspor','err');
+ const rows=[['kode_buku','judul','penulis','penerbit','tahun','isbn','kategori','sumber','stok_total','stok_tersedia','cover_url','file_url','sinopsis']];
+ list.forEach(b=>rows.push([
+  b.kode_buku||'',b.judul||'',b.penulis||'',b.penerbit||'',b.tahun||'',b.isbn||'',
+  b.kategori_id?katName(b.kategori_id):'',b.sumber_id?sumberName(b.sumber_id):'',
+  b.stok_total??0,b.stok_tersedia??0,b.cover_url||'',b.file_url||'',b.sinopsis||''
+ ]));
+ downloadCsv(`export-koleksi-buku-${todayStr()}.csv`,rows);
+ toast(`${list.length} data buku diekspor`);
+}
+function impBukuModal(){
+ let validRows=[],skippedCount=0;
+ openModal(`<div class="form-grid">
+  <h3 class="m-title">Import Katalog Buku (CSV / Excel)</h3>
+  <p class="m-p full" style="margin:0">Unggah file <b>.csv</b>, <b>.xlsx</b>, atau <b>.xls</b> sesuai format template. Kategori dan sumber buku yang belum ada akan dibuat otomatis.</p>
+  <label class="fld full"><span>Pilih File (.csv, .xlsx, .xls) *</span><input type="file" id="impBukuFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
+  <div id="impBukuPrev" class="full" hidden></div>
+  <div class="m-act"><button type="button" class="btn ghost" data-act="tplBuku">${ic('download',15)} Unduh Template</button><button type="button" class="btn ghost" data-act="closeModal">Batal</button><button type="button" class="btn" id="btnRunImpBuku" disabled>${ic('upload',15)} Proses Import</button></div>
+ </div>`,true);
+ $('#impBukuFile').onchange=async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  const prev=$('#impBukuPrev'),btn=$('#btnRunImpBuku');
+  btn.disabled=true;validRows=[];skippedCount=0;
+  try{
+   busy(true);
+   const raw=await parseSpreadsheetFile(file);
+   if(!raw.length)throw new Error('File kosong atau header kolom tidak terbaca.');
+   const existKode=new Set(S.d.buku.map(b=>String(b.kode_buku||'').trim().toLowerCase()).filter(Boolean));
+   const seenKode=new Set();
+   let nextNum=Math.max(0,...S.d.buku.map(b=>{const m=/^BK-(\d+)$/i.exec(b.kode_buku||'');return m?parseInt(m[1]):0;}));
+   const previews=[];
+   for(const r of raw){
+    const judul=String(r.judul||'').trim();
+    const penulis=String(r.penulis||'').trim();
+    if(!judul||!penulis){skippedCount++;continue;}
+    let kode=String(r.kode_buku||'').trim();
+    if(kode){
+     const kl=kode.toLowerCase();
+     if(existKode.has(kl)||seenKode.has(kl)){skippedCount++;continue;}
+     seenKode.add(kl);
+    }else{
+     nextNum++;
+     kode='BK-'+String(nextNum).padStart(4,'0');
+     seenKode.add(kode.toLowerCase());
+    }
+    const stok=Math.max(1,parseInt(r.stok_total)||1);
+    const tahun=parseInt(r.tahun)||null;
+    const coverUrl=safeUrl(r.cover_url)||null;
+    const fileUrl=safeUrl(r.file_url)||null;
+    validRows.push({
+     kode_buku:kode,judul,penulis,
+     penerbit:String(r.penerbit||'').trim()||null,
+     tahun,isbn:String(r.isbn||'').trim()||null,
+     katNama:String(r.kategori||'').trim(),
+     sumberNama:String(r.sumber||'').trim(),
+     stok_total:stok,stok_tersedia:stok,
+     cover_url:coverUrl,file_url:fileUrl,
+     sinopsis:String(r.sinopsis||'').trim()||null
+    });
+    if(previews.length<5)previews.push([`<span class="code">${esc(kode)}</span>`,esc(judul),esc(penulis),esc(r.kategori||'-'),stok]);
+   }
+   prev.hidden=false;
+   prev.innerHTML=`<div class="hint" style="margin-bottom:10px">Ditemukan <b>${raw.length}</b> baris: <b>${validRows.length}</b> siap diimport, <b>${skippedCount}</b> dilewati (kosong / kode buku duplikat).</div>${previews.length?tbl(['Kode','Judul','Penulis','Kategori','Stok'],previews):''}`;
+   btn.disabled=validRows.length===0;
+  }catch(err){
+   console.error(err);
+   toast(err.message||'Gagal membaca file','err');
+   prev.hidden=true;
+  }finally{busy(false);}
+ };
+ $('#btnRunImpBuku').onclick=async()=>{
+  if(!validRows.length)return;
+  const btn=$('#btnRunImpBuku');btn.disabled=true;busy(true);
+  try{
+   const katMap=new Map(S.d.kategori.map(k=>[k.nama.trim().toLowerCase(),k.id]));
+   const sumMap=new Map((S.d.sumber_buku||[]).map(s=>[s.nama.trim().toLowerCase(),s.id]));
+   const nowIso=new Date().toISOString();
+   const toInsert=[];
+   for(const item of validRows){
+    let katId=null;
+    if(item.katNama){
+     const kl=item.katNama.toLowerCase();
+     if(katMap.has(kl))katId=katMap.get(kl);
+     else{
+      const created=await A.ins('kategori',{nama:item.katNama,warna:PAL[katMap.size%PAL.length][1]});
+      katId=created.id;katMap.set(kl,katId);
+     }
+    }
+    let sumId=null;
+    if(item.sumberNama){
+     const sl=item.sumberNama.toLowerCase();
+     if(sumMap.has(sl))sumId=sumMap.get(sl);
+     else{
+      const created=await A.ins('sumber_buku',{nama:item.sumberNama});
+      sumId=created.id;sumMap.set(sl,sumId);
+     }
+    }
+    const {katNama,sumberNama,...bookData}=item;
+    toInsert.push({...bookData,kategori_id:katId,sumber_id:sumId,created_at:nowIso});
+   }
+   await batchInsertFirestore('buku',toInsert);
+   closeModal();
+   await refresh();
+   toast(`${toInsert.length} buku berhasil diimport${skippedCount?` (${skippedCount} dilewati)`:''}`);
+  }catch(err){
+   console.error(err);
+   toast(err.message||'Gagal menyimpan data import','err');
+   btn.disabled=false;
+  }finally{busy(false);}
+ };
+}
+
+function tplAgt(){
+ const rows=[
+  ['no_anggota','nama','kelas','username','password','email','telepon','status'],
+  ['AGT-0010','Siti Aminah','VIII A','siti.aminah','siswa123','siti@sekolah.sch.id','081234567801','aktif'],
+  ['','Ahmad Fauzi','IX B','ahmad.fauzi','siswa123','ahmad@sekolah.sch.id','081234567802','aktif']
+ ];
+ downloadCsv('template-import-siswa.csv',rows);
+ toast('Template import siswa diunduh');
+}
+function expAgt(){
+ const list=filteredAnggota();
+ if(!list.length)return toast('Tidak ada data siswa/anggota untuk diekspor','err');
+ const rows=[['no_anggota','nama','kelas','username','email','telepon','status']];
+ list.forEach(a=>rows.push([
+  a.no_anggota||'',a.nama||'',a.kelas||'',a.username||'',a.email||'',a.telepon||'',a.status||'aktif'
+ ]));
+ downloadCsv(`export-data-siswa-${todayStr()}.csv`,rows);
+ toast(`${list.length} data siswa/anggota diekspor`);
+}
+function impAgtModal(){
+ let validRows=[],skippedCount=0;
+ openModal(`<div class="form-grid">
+  <h3 class="m-title">Import Data Siswa / Anggota (CSV / Excel)</h3>
+  <p class="m-p full" style="margin:0">Unggah file <b>.csv</b>, <b>.xlsx</b>, atau <b>.xls</b>. Password minimal 6 karakter akan otomatis di-hash SHA-256. Jika <b>no_anggota</b> kosong, nomor dibuat otomatis.</p>
+  <label class="fld full"><span>Pilih File (.csv, .xlsx, .xls) *</span><input type="file" id="impAgtFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
+  <div id="impAgtPrev" class="full" hidden></div>
+  <div class="m-act"><button type="button" class="btn ghost" data-act="tplAgt">${ic('download',15)} Unduh Template</button><button type="button" class="btn ghost" data-act="closeModal">Batal</button><button type="button" class="btn" id="btnRunImpAgt" disabled>${ic('upload',15)} Proses Import</button></div>
+ </div>`,true);
+ $('#impAgtFile').onchange=async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  const prev=$('#impAgtPrev'),btn=$('#btnRunImpAgt');
+  btn.disabled=true;validRows=[];skippedCount=0;
+  try{
+   busy(true);
+   const raw=await parseSpreadsheetFile(file);
+   if(!raw.length)throw new Error('File kosong atau header kolom tidak terbaca.');
+   const existUser=new Set(S.d.anggota.map(a=>String(a.username||'').trim().toLowerCase()));
+   const existNo=new Set(S.d.anggota.map(a=>String(a.no_anggota||'').trim().toLowerCase()));
+   const seenUser=new Set(),seenNo=new Set();
+   let nextNum=Math.max(0,...S.d.anggota.map(x=>parseInt(String(x.no_anggota||'').replace(/\D/g,''))||0));
+   const previews=[];
+   for(const r of raw){
+    const nama=String(r.nama||'').trim();
+    const username=String(r.username||'').trim().toLowerCase();
+    const pw=String(r.password||'').trim();
+    if(!nama||!/^[a-z0-9._-]{3,}$/.test(username)||pw.length<6){skippedCount++;continue;}
+    if(existUser.has(username)||seenUser.has(username)){skippedCount++;continue;}
+    let no=String(r.no_anggota||'').trim();
+    if(no){
+     const nl=no.toLowerCase();
+     if(existNo.has(nl)||seenNo.has(nl)){skippedCount++;continue;}
+     seenNo.add(nl);
+    }else{
+     nextNum++;
+     no='AGT-'+String(nextNum).padStart(4,'0');
+     seenNo.add(no.toLowerCase());
+    }
+    seenUser.add(username);
+    const stRaw=String(r.status||'aktif').trim().toLowerCase();
+    const status=stRaw==='nonaktif'?'nonaktif':'aktif';
+    validRows.push({
+     no_anggota:no,nama,
+     kelas:String(r.kelas||'').trim()||null,
+     username,password:pw,
+     email:String(r.email||'').trim()||null,
+     telepon:String(r.telepon||'').trim()||null,
+     status
+    });
+    if(previews.length<5)previews.push([`<span class="code">${esc(no)}</span>`,esc(nama),esc(r.kelas||'-'),esc(username),`<span class="bd ${status==='aktif'?'ok':'gray'}">${status==='aktif'?'Aktif':'Nonaktif'}</span>`]);
+   }
+   prev.hidden=false;
+   prev.innerHTML=`<div class="hint" style="margin-bottom:10px">Ditemukan <b>${raw.length}</b> baris: <b>${validRows.length}</b> siap diimport, <b>${skippedCount}</b> dilewati (data tidak lengkap / password &lt; 6 karakter / duplikat).</div>${previews.length?tbl(['No. Anggota','Nama','Kelas','Username','Status'],previews):''}`;
+   btn.disabled=validRows.length===0;
+  }catch(err){
+   console.error(err);
+   toast(err.message||'Gagal membaca file','err');
+   prev.hidden=true;
+  }finally{busy(false);}
+ };
+ $('#btnRunImpAgt').onclick=async()=>{
+  if(!validRows.length)return;
+  const btn=$('#btnRunImpAgt');btn.disabled=true;busy(true);
+  try{
+   const nowIso=new Date().toISOString();
+   const toInsert=[];
+   for(const item of validRows){
+    const password_hash=await hashPw(item.username,item.password);
+    const {password,...rest}=item;
+    toInsert.push({...rest,password_hash,created_at:nowIso});
+   }
+   await batchInsertFirestore('anggota',toInsert);
+   closeModal();
+   await refresh();
+   toast(`${toInsert.length} siswa/anggota berhasil diimport${skippedCount?` (${skippedCount} dilewati)`:''}`);
+  }catch(err){
+   console.error(err);
+   toast(err.message||'Gagal menyimpan data import','err');
+   btn.disabled=false;
+  }finally{busy(false);}
+ };
 }
 
 /* =====================================================================
    EVENT HANDLERS
    ===================================================================== */
 const ACT={
+ tplBuku(){tplBuku();},
+ impBuku(){impBukuModal();},
+ expBuku(){expBuku();},
+ tplAgt(){tplAgt();},
+ impAgt(){impAgtModal();},
+ expAgt(){expAgt();},
  scanFor(d){openScanner(d.kind==='anggota'?'Scan kartu anggota':'Scan kode buku',txt=>applyScan(d.kind,txt,{target:d.target,fill:d.fill}));},
  scanReturn(){openScanner('Scan buku atau kartu anggota',returnLookup);},
  closeScan(){closeScanner();},
