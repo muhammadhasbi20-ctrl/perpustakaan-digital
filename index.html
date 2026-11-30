@@ -748,7 +748,7 @@ const ILLU={
 const S={role:null,user:null,hash:null,page:null,q:'',f:{kat:'',sirk:'aktif',tab:'aktif',from:'',to:'',kt:'kategori',tgl:''},d:{},settings:{...DEFAULT_SET},loginRole:'anggota'};
 let app=null,auth=null,db=null,CF=null;
 
-// Data dummy minimal (1-2 item per koleksi) HANYA aktif saat IS_PREVIEW = true
+// Data dummy demo interaktif HANYA aktif saat IS_PREVIEW = true
 const MOCK={kategori:[],buku:[],anggota:[],peminjaman:[],reservasi:[],favorit:[],pengaturan:[],sumber_buku:[],pengunjung:[]};
 
 const A={
@@ -870,36 +870,60 @@ const MEM={
  }
 };
 
-/* ===== Seed Dummy Ringkas (HANYA SAAT IS_PREVIEW === true) ===== */
+/* ===== Seed Data Demo Lengkap (HANYA SAAT IS_PREVIEW === true) ===== */
 async function seedPreviewData(){
  if(!IS_PREVIEW || MOCK.buku.length) return;
  const t=todayStr();
  const iso=(off,h,m)=>{const d=new Date(t+'T00:00:00');d.setDate(d.getDate()+off);d.setHours(h,m,0,0);return d.toISOString();};
- MOCK.pengaturan=[{id:'default',...DEFAULT_SET,nama_sekolah:'SMP Negeri 1 Nusantara',alamat:'Jl. Pendidikan No. 10, Kota Nusantara'}];
+ MOCK.pengaturan=[{
+  id:'default',
+  ...DEFAULT_SET,
+  nama_sekolah:'SMP Negeri 1 Nusantara',
+  alamat:'Jl. Pendidikan No. 10, Kota Nusantara',
+  kepala_sekolah:'Drs. H. Ahmad Sudrajat, M.Pd.',
+  nip_kepala_sekolah:'19680512 199403 1 008',
+  kepala_perpus:'Siti Nurhaliza, S.I.Pust.',
+  nip_kepala_perpus:'19850920 201001 2 015'
+ }];
  MOCK.kategori=[
-  {id:'k1',nama:'Fiksi',warna:'#F43F5E',created_at:iso(-10,9,0)},
-  {id:'k2',nama:'Teknologi',warna:'#635BFF',created_at:iso(-10,9,0)}
+  {id:'k1',nama:'Fiksi & Sastra',warna:'#F43F5E',created_at:iso(-15,9,0)},
+  {id:'k2',nama:'Teknologi & Komputer',warna:'#635BFF',created_at:iso(-15,9,0)},
+  {id:'k3',nama:'Sains & Alam',warna:'#10B981',created_at:iso(-15,9,0)},
+  {id:'k4',nama:'Sejarah & Budaya',warna:'#F59E0B',created_at:iso(-15,9,0)}
  ];
  MOCK.sumber_buku=[
-  {id:'s1',nama:'Pembelian',created_at:iso(-10,9,0)},
-  {id:'s2',nama:'Dana BOS',created_at:iso(-10,9,0)}
+  {id:'s1',nama:'Dana BOS',created_at:iso(-15,9,0)},
+  {id:'s2',nama:'Pembelian Sekolah',created_at:iso(-15,9,0)},
+  {id:'s3',nama:'Hibah Alumni',created_at:iso(-15,9,0)}
  ];
  MOCK.buku=[
-  {id:'b1',kode_buku:'BK-0001',judul:'Senja di Tepi Batanghari',penulis:'Rahma Wijaya',penerbit:'Pustaka Jaya',tahun:2023,isbn:'978-602-1001',kategori_id:'k1',sumber_id:'s1',sinopsis:'Kisah seorang guru muda yang kembali ke kampung halamannya dan membangun taman baca.',cover_url:'',file_url:'https://example.com/ebook-senja.pdf',stok_total:3,stok_tersedia:2,created_at:iso(-7,9,0)},
-  {id:'b2',kode_buku:'BK-0002',judul:'Kode Pagi: Logika & Web Modern',penulis:'Aulia Nugraha',penerbit:'Informatika Press',tahun:2024,isbn:'978-602-1002',kategori_id:'k2',sumber_id:'s2',sinopsis:'Panduan belajar dasar pemrograman dan pengembangan aplikasi modern.',cover_url:'',file_url:'',stok_total:2,stok_tersedia:2,created_at:iso(-5,9,0)}
+  {id:'b1',kode_buku:'BK-0001',judul:'Senja di Tepi Batanghari',penulis:'Rahma Wijaya',penerbit:'Pustaka Jaya',tahun:2023,isbn:'978-602-1001-01-1',kategori_id:'k1',sumber_id:'s1',sinopsis:'Kisah seorang guru muda yang kembali ke kampung halamannya dan membangun taman baca untuk anak-anak pesisir.',cover_url:'',file_url:'https://example.com/ebook-senja.pdf',stok_total:4,stok_tersedia:3,created_at:iso(-12,9,0)},
+  {id:'b2',kode_buku:'BK-0002',judul:'Kode Pagi: Logika & Web Modern',penulis:'Aulia Nugraha',penerbit:'Informatika Press',tahun:2024,isbn:'978-602-1002-02-8',kategori_id:'k2',sumber_id:'s2',sinopsis:'Panduan belajar dasar pemrograman web, HTML, CSS, JavaScript, dan cloud database bagi pelajar pemula.',cover_url:'',file_url:'https://example.com/ebook-kode-pagi.pdf',stok_total:3,stok_tersedia:2,created_at:iso(-10,9,0)},
+  {id:'b3',kode_buku:'BK-0003',judul:'Menjelajah Galaksi & Bintang',penulis:'Dr. Hendra Kusuma',penerbit:'Sains Nusantara',tahun:2022,isbn:'978-602-1003-03-5',kategori_id:'k3',sumber_id:'s1',sinopsis:'Pengantar astronomi populer yang membahas tata surya, rasi bintang, dan penjelajahan antariksa modern.',cover_url:'',file_url:'',stok_total:2,stok_tersedia:2,created_at:iso(-8,9,0)},
+  {id:'b4',kode_buku:'BK-0004',judul:'Jejak Rempah Nusantara',penulis:'Prof. Melati Kartika',penerbit:'Balai Sejarah',tahun:2021,isbn:'978-602-1004-04-2',kategori_id:'k4',sumber_id:'s3',sinopsis:'Menelusuri jalur perdagangan maritim dan kekayaan rempah kepulauan Indonesia dari masa ke masa.',cover_url:'',file_url:'',stok_total:2,stok_tersedia:1,created_at:iso(-6,9,0)}
  ];
  MOCK.anggota=[
-  {id:'a1',no_anggota:'AGT-0001',nama:'Anggota Demo',username:'anggota',password_hash:await hashPw('anggota','anggota123'),email:'anggota@perpus.id',telepon:'081234567890',kelas:'IX A',status:'aktif',created_at:iso(-14,9,0)}
+  {id:'a1',no_anggota:'AGT-0001',nama:'Anggota Demo',username:'anggota',password_hash:await hashPw('anggota','anggota123'),email:'anggota@perpus.id',telepon:'081234567890',kelas:'IX A',status:'aktif',created_at:iso(-20,9,0)},
+  {id:'a2',no_anggota:'AGT-0002',nama:'Budi Santoso',username:'budi',password_hash:await hashPw('budi','password123'),email:'budi.santoso@sekolah.sch.id',telepon:'081298765432',kelas:'VIII B',status:'aktif',created_at:iso(-18,9,0)},
+  {id:'a3',no_anggota:'AGT-0003',nama:'Nadia Putri Rahayu',username:'nadia',password_hash:await hashPw('nadia','password123'),email:'nadia.putri@sekolah.sch.id',telepon:'081345678901',kelas:'VII C',status:'aktif',created_at:iso(-16,9,0)}
  ];
  MOCK.peminjaman=[
-  {id:'p1',anggota_id:'a1',buku_id:'b1',tgl_pinjam:addDays(t,-2),tgl_jatuh_tempo:addDays(t,5),tgl_kembali:null,status:'dipinjam',denda:0,perpanjangan:0,dikembalikan_at:null,created_at:iso(0,9,15)}
+  {id:'p1',anggota_id:'a1',buku_id:'b1',tgl_pinjam:addDays(t,-2),tgl_jatuh_tempo:addDays(t,5),tgl_kembali:null,status:'dipinjam',denda:0,perpanjangan:0,dikembalikan_at:null,created_at:iso(0,8,45)},
+  {id:'p2',anggota_id:'a2',buku_id:'b2',tgl_pinjam:addDays(t,-10),tgl_jatuh_tempo:addDays(t,-3),tgl_kembali:null,status:'dipinjam',denda:0,perpanjangan:0,dikembalikan_at:null,created_at:iso(-10,10,15)},
+  {id:'p3',anggota_id:'a3',buku_id:'b4',tgl_pinjam:addDays(t,-1),tgl_jatuh_tempo:addDays(t,6),tgl_kembali:null,status:'dipinjam',denda:0,perpanjangan:0,dikembalikan_at:null,created_at:iso(0,10,20)},
+  {id:'p4',anggota_id:'a1',buku_id:'b3',tgl_pinjam:addDays(t,-14),tgl_jatuh_tempo:addDays(t,-7),tgl_kembali:addDays(t,-8),status:'kembali',denda:0,perpanjangan:0,dikembalikan_at:iso(-8,11,0),created_at:iso(-14,9,30)}
  ];
  MOCK.reservasi=[
-  {id:'r1',anggota_id:'a1',buku_id:'b2',status:'menunggu',tgl_reservasi:iso(0,10,0),created_at:iso(0,10,0)}
+  {id:'r1',anggota_id:'a1',buku_id:'b2',status:'menunggu',tgl_reservasi:iso(0,9,10),created_at:iso(0,9,10)},
+  {id:'r2',anggota_id:'a2',buku_id:'b3',status:'siap',tgl_reservasi:iso(-1,13,20),created_at:iso(-1,13,20)}
  ];
- MOCK.favorit=[{id:'f1',anggota_id:'a1',buku_id:'b1'}];
+ MOCK.favorit=[
+  {id:'f1',anggota_id:'a1',buku_id:'b1'},
+  {id:'f2',anggota_id:'a1',buku_id:'b3'}
+ ];
  MOCK.pengunjung=[
-  {id:'v1',anggota_id:'a1',nama:'Anggota Demo',kelas:'IX A',buku_id:'b1',keperluan:'Membaca di tempat',tanggal:t,jam_masuk:iso(0,8,30),jam_keluar:null,created_at:iso(0,8,30)}
+  {id:'v1',anggota_id:'a1',nama:'Anggota Demo',kelas:'IX A',buku_id:'b1',keperluan:'Membaca di tempat',tanggal:t,jam_masuk:iso(0,8,15),jam_keluar:null,created_at:iso(0,8,15)},
+  {id:'v2',anggota_id:'a3',nama:'Nadia Putri Rahayu',kelas:'VII C',buku_id:'b4',keperluan:'Mengerjakan tugas',tanggal:t,jam_masuk:iso(0,9,30),jam_keluar:iso(0,10,45),created_at:iso(0,9,30)}
  ];
 }
 
@@ -1165,7 +1189,7 @@ ADMIN.kategori=()=>{
 function filteredAnggota(){return S.d.anggota.filter(a=>match(`${a.nama} ${a.no_anggota} ${a.username} ${a.email||''} ${a.kelas||''}`));}
 ADMIN.anggota=()=>{
  const list=filteredAnggota();
- return `${ph('Anggota',`<div class="acts"><button class="pill" data-act="tplAgt">${ic('download',18)} Template Import</button><button class="pill" data-act="impAgt">${ic('upload',18)} Import Siswa</button><button class="pill" data-act="expAgt">${ic('download',18)} Export Siswa</button><button class="pill" data-act="kartuAll">${ic('printer',18)} Cetak Kartu</button><button class="pill" data-act="agtForm">${ic('plus',18)} Tambah Anggota</button></div>`)}
+ return `${ph('Anggota / Siswa',`<div class="acts"><button class="pill" data-act="tplAgt">${ic('download',18)} Template Import</button><button class="pill" data-act="impAgt">${ic('upload',18)} Import Siswa</button><button class="pill" data-act="expAgt">${ic('download',18)} Export Siswa</button><button class="pill" data-act="kartuAll">${ic('printer',18)} Cetak Kartu</button><button class="pill" data-act="agtForm">${ic('plus',18)} Tambah Anggota</button></div>`)}
  ${tbl(['Anggota','Username','Kontak','Pinjaman Aktif','Status','Aksi'],list.map(a=>[
   `<div class="cellusr">${av(a.nama)}<div><b>${esc(a.nama)}</b><small>${esc(a.no_anggota)}${a.kelas?' · '+esc(a.kelas):''}</small></div></div>`,
   esc(a.username),
@@ -1627,7 +1651,7 @@ function exportCsv(){
  toast('Laporan diunduh');
 }
 
-/* ===== TEMPLATE, IMPORT (CSV/EXCEL) & EXPORT BUKU / SISWA ===== */
+/* ===== TEMPLATE (.XLSX), IMPORT (CSV/EXCEL) & EXPORT BUKU / SISWA ===== */
 const loadXlsx=()=>new Promise((res,rej)=>{
  if(window.XLSX)return res(window.XLSX);
  const s=document.createElement('script');s.src=CDN_XLSX;s.onload=()=>res(window.XLSX);s.onerror=()=>rej(new Error('Pustaka Excel gagal dimuat. Pastikan koneksi internet aktif atau gunakan format .CSV'));document.head.appendChild(s);
@@ -1673,7 +1697,7 @@ async function batchInsertFirestore(colName,items){
   items.forEach(row=>MOCK[colName].push({id:uid(),...row}));
   return;
  }
- const CHUNK=400;
+ const CHUNK=450;
  for(let i=0;i<items.length;i+=CHUNK){
   const batch=writeBatch(db);
   items.slice(i,i+CHUNK).forEach(row=>{
@@ -1683,14 +1707,24 @@ async function batchInsertFirestore(colName,items){
   await batch.commit();
  }
 }
-function tplBuku(){
+function downloadXlsx(filename,sheetName,dataRows){
+ return run(async()=>{
+  const XLSX=await loadXlsx();
+  const ws=XLSX.utils.json_to_sheet(dataRows);
+  const keys=Object.keys(dataRows[0]||{});
+  ws['!cols']=keys.map(k=>({wch:Math.max(k.length+4,18)}));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,sheetName);
+  XLSX.writeFile(wb,filename);
+ });
+}
+async function tplBuku(){
  const rows=[
-  ['kode_buku','judul','penulis','penerbit','tahun','isbn','kategori','sumber','stok_total','cover_url','file_url','sinopsis'],
-  ['BK-0010','Laskar Pelangi','Andrea Hirata','Bentang Pustaka','2005','978-979-3062-79-2','Fiksi','Pembelian','5','','','Kisah perjuangan sepuluh anak Belitung menempuh pendidikan di sekolah Muhammadiyah.'],
-  ['BK-0011','Dasar Algoritma & Pemrograman','Budi Raharjo','Informatika','2024','978-623-7131-12-0','Teknologi','Dana BOS','3','','https://example.com/ebook-algoritma.pdf','Panduan praktis memahami algoritma dan struktur data bagi pelajar.']
+  {kode_buku:'BK-0010',judul:'Laskar Pelangi',penulis:'Andrea Hirata',penerbit:'Bentang Pustaka',tahun:2005,isbn:'978-979-3062-79-2',kategori:'Fiksi & Sastra',sumber:'Pembelian Sekolah',stok_total:5,cover_url:'',file_url:'',sinopsis:'Kisah perjuangan sepuluh anak Belitung menempuh pendidikan di sekolah Muhammadiyah.'},
+  {kode_buku:'BK-0011',judul:'Dasar Algoritma & Pemrograman',penulis:'Budi Raharjo',penerbit:'Informatika',tahun:2024,isbn:'978-623-7131-12-0',kategori:'Teknologi & Komputer',sumber:'Dana BOS',stok_total:3,cover_url:'',file_url:'https://example.com/ebook-algoritma.pdf',sinopsis:'Panduan praktis memahami algoritma dan struktur data bagi pelajar.'}
  ];
- downloadCsv('template-import-buku.csv',rows);
- toast('Template import buku diunduh');
+ await downloadXlsx('template-import-buku.xlsx','Template Buku',rows);
+ toast('Template Excel buku (.xlsx) diunduh');
 }
 function expBuku(){
  const list=filteredBuku();
@@ -1707,11 +1741,11 @@ function expBuku(){
 function impBukuModal(){
  let validRows=[],skippedCount=0;
  openModal(`<div class="form-grid">
-  <h3 class="m-title">Import Katalog Buku (CSV / Excel)</h3>
-  <p class="m-p full" style="margin:0">Unggah file <b>.csv</b>, <b>.xlsx</b>, atau <b>.xls</b> sesuai format template. Kategori dan sumber buku yang belum ada akan dibuat otomatis.</p>
-  <label class="fld full"><span>Pilih File (.csv, .xlsx, .xls) *</span><input type="file" id="impBukuFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
+  <h3 class="m-title">Import Katalog Buku (Excel / CSV)</h3>
+  <p class="m-p full" style="margin:0">Unggah file <b>.xlsx</b>, <b>.xls</b>, atau <b>.csv</b> sesuai format template. Kategori dan sumber buku yang belum ada akan dibuat otomatis.</p>
+  <label class="fld full"><span>Pilih File (.xlsx, .xls, .csv) *</span><input type="file" id="impBukuFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
   <div id="impBukuPrev" class="full" hidden></div>
-  <div class="m-act"><button type="button" class="btn ghost" data-act="tplBuku">${ic('download',15)} Unduh Template</button><button type="button" class="btn ghost" data-act="closeModal">Batal</button><button type="button" class="btn" id="btnRunImpBuku" disabled>${ic('upload',15)} Proses Import</button></div>
+  <div class="m-act"><button type="button" class="btn ghost" data-act="tplBuku">${ic('download',15)} Unduh Template (.xlsx)</button><button type="button" class="btn ghost" data-act="closeModal">Batal</button><button type="button" class="btn" id="btnRunImpBuku" disabled>${ic('upload',15)} Proses Import</button></div>
  </div>`,true);
  $('#impBukuFile').onchange=async e=>{
   const file=e.target.files&&e.target.files[0];if(!file)return;
@@ -1806,14 +1840,13 @@ function impBukuModal(){
  };
 }
 
-function tplAgt(){
+async function tplAgt(){
  const rows=[
-  ['no_anggota','nama','kelas','username','password','email','telepon','status'],
-  ['AGT-0010','Siti Aminah','VIII A','siti.aminah','siswa123','siti@sekolah.sch.id','081234567801','aktif'],
-  ['','Ahmad Fauzi','IX B','ahmad.fauzi','siswa123','ahmad@sekolah.sch.id','081234567802','aktif']
+  {no_anggota:'AGT-0010',nama:'Siti Aminah',kelas:'VIII A',username:'siti.aminah',password:'siswa123',email:'siti@sekolah.sch.id',telepon:'081234567801',status:'aktif'},
+  {no_anggota:'',nama:'Ahmad Fauzi',kelas:'IX B',username:'ahmad.fauzi',password:'siswa123',email:'ahmad@sekolah.sch.id',telepon:'081234567802',status:'aktif'}
  ];
- downloadCsv('template-import-siswa.csv',rows);
- toast('Template import siswa diunduh');
+ await downloadXlsx('template-import-siswa.xlsx','Template Siswa',rows);
+ toast('Template Excel siswa (.xlsx) diunduh');
 }
 function expAgt(){
  const list=filteredAnggota();
@@ -1828,11 +1861,11 @@ function expAgt(){
 function impAgtModal(){
  let validRows=[],skippedCount=0;
  openModal(`<div class="form-grid">
-  <h3 class="m-title">Import Data Siswa / Anggota (CSV / Excel)</h3>
-  <p class="m-p full" style="margin:0">Unggah file <b>.csv</b>, <b>.xlsx</b>, atau <b>.xls</b>. Password minimal 6 karakter akan otomatis di-hash SHA-256. Jika <b>no_anggota</b> kosong, nomor dibuat otomatis.</p>
-  <label class="fld full"><span>Pilih File (.csv, .xlsx, .xls) *</span><input type="file" id="impAgtFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
+  <h3 class="m-title">Import Data Siswa / Anggota (Excel / CSV)</h3>
+  <p class="m-p full" style="margin:0">Unggah file <b>.xlsx</b>, <b>.xls</b>, atau <b>.csv</b>. Password minimal 6 karakter akan otomatis di-hash SHA-256. Jika <b>no_anggota</b> kosong, nomor dibuat otomatis.</p>
+  <label class="fld full"><span>Pilih File (.xlsx, .xls, .csv) *</span><input type="file" id="impAgtFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
   <div id="impAgtPrev" class="full" hidden></div>
-  <div class="m-act"><button type="button" class="btn ghost" data-act="tplAgt">${ic('download',15)} Unduh Template</button><button type="button" class="btn ghost" data-act="closeModal">Batal</button><button type="button" class="btn" id="btnRunImpAgt" disabled>${ic('upload',15)} Proses Import</button></div>
+  <div class="m-act"><button type="button" class="btn ghost" data-act="tplAgt">${ic('download',15)} Unduh Template (.xlsx)</button><button type="button" class="btn ghost" data-act="closeModal">Batal</button><button type="button" class="btn" id="btnRunImpAgt" disabled>${ic('upload',15)} Proses Import</button></div>
  </div>`,true);
  $('#impAgtFile').onchange=async e=>{
   const file=e.target.files&&e.target.files[0];if(!file)return;
@@ -2059,7 +2092,7 @@ function setupLoginLabels(){
  const h=$('#lg-hint');
  if(IS_PREVIEW){
   h.hidden=false;
-  h.innerHTML=admin?'<b>Mode Preview.</b> Admin: <b>admin@perpus.id</b> / <b>admin123</b>':'<b>Mode Preview.</b> Anggota: <b>anggota</b> / <b>anggota123</b>';
+  h.innerHTML=admin?'<b>Mode Preview.</b> Admin: <b>admin@perpus.id</b> / <b>admin123</b>':'<b>Mode Preview.</b> Anggota: <b>anggota</b> / <b>anggota123</b> atau <b>budi</b> / <b>password123</b>';
  }else{
   h.hidden=true;
   h.innerHTML='';
